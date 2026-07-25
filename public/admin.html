@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة التحكم | المجلس الراقي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/assets/logo.jpeg" type="image/jpeg" />
+<link rel="stylesheet" href="/css/style.css" />
+<link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-body">
+
+<!-- ============ Login screen ============ -->
+<div class="login-screen" id="loginScreen">
+  <form class="login-card" id="loginForm">
+    <img src="/assets/logo.jpeg" alt="شعار المجلس الراقي" class="login-logo" />
+    <span class="brand-ar" style="font-size:1.8rem;color:var(--color-gold-light)">المجلس الراقي</span>
+    <p class="login-sub">لوحة تحكم الإدارة</p>
+    <label for="passwordInput">كلمة المرور</label>
+    <input type="password" id="passwordInput" placeholder="••••••" autocomplete="current-password" required />
+    <button type="submit" class="btn btn-gold btn-block">دخول</button>
+    <p class="login-error" id="loginError"></p>
+  </form>
+</div>
+
+<!-- ============ Admin dashboard ============ -->
+<div class="admin-wrap" id="adminWrap" hidden>
+  <header class="admin-header">
+    <span class="brand-ar" style="color:var(--color-gold-light)">لوحة تحكم المجلس الراقي</span>
+    <div>
+      <a href="/" target="_blank" class="admin-link">عرض المتجر ↗</a>
+      <button id="logoutBtn" class="admin-link admin-logout">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <nav class="admin-tabs">
+      <button class="tab-btn active" data-tab="products">المنتجات</button>
+      <button class="tab-btn" data-tab="categories">التصنيفات</button>
+    </nav>
+
+    <!-- ---------------- Products tab ---------------- -->
+    <section class="tab-panel" id="tab-products">
+      <div class="panel-head">
+        <h2>المنتجات</h2>
+        <button class="btn btn-gold" id="newProductBtn">+ منتج جديد</button>
+      </div>
+      <div class="table-wrap">
+        <table class="admin-table" id="productsTable">
+          <thead>
+            <tr>
+              <th>المنتج</th><th>التصنيف</th><th>السعر</th><th>متوفر</th><th>مميز</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="productsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- Categories tab ---------------- -->
+    <section class="tab-panel" id="tab-categories" hidden>
+      <div class="panel-head">
+        <h2>التصنيفات</h2>
+        <button class="btn btn-gold" id="newCategoryBtn">+ تصنيف جديد</button>
+      </div>
+      <div class="table-wrap">
+        <table class="admin-table" id="categoriesTable">
+          <thead>
+            <tr><th>الاسم بالعربية</th><th>Name (EN)</th><th>الرمز</th><th>الترتيب</th><th></th></tr>
+          </thead>
+          <tbody id="categoriesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ Product modal ============ -->
+<div class="modal-overlay" id="productModalOverlay" hidden>
+  <form class="modal-card" id="productForm">
+    <h3 id="productModalTitle">منتج جديد</h3>
+    <input type="hidden" id="productId" />
+
+    <label>الاسم بالعربية</label>
+    <input type="text" id="productNameAr" required />
+
+    <label>الاسم بالإنجليزية (اختياري)</label>
+    <input type="text" id="productNameEn" />
+
+    <label>صورة المنتج (اختياري)</label>
+    <div class="image-upload-row">
+      <img id="productImagePreview" class="image-preview" hidden />
+      <div class="image-upload-controls">
+        <input type="file" id="productImageFile" accept="image/*" />
+        <button type="button" id="productImageRemoveBtn" class="btn-ghost-dark" hidden>إزالة الصورة</button>
+      </div>
+    </div>
+    <input type="hidden" id="productImageUrl" />
+    <p class="field-hint">لو ما اخترتش صورة، هتظهر أيقونة افتراضية حسب نوع المنتج.</p>
+
+    <label>الوصف</label>
+    <textarea id="productDesc" rows="3"></textarea>
+
+    <div class="form-row">
+      <div>
+        <label>السعر (ر.س)</label>
+        <input type="number" id="productPrice" min="0" step="1" required />
+      </div>
+      <div>
+        <label>السعر قبل الخصم (اختياري)</label>
+        <input type="number" id="productComparePrice" min="0" step="1" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label>التصنيف</label>
+        <select id="productCategory" required></select>
+      </div>
+      <div>
+        <label>الأيقونة</label>
+        <select id="productIcon">
+          <option value="sofa">أريكة</option>
+          <option value="bed">سرير</option>
+          <option value="table">طاولة</option>
+          <option value="desk">مكتب</option>
+          <option value="kids">غرف أطفال</option>
+          <option value="majlis">مجلس أرضي</option>
+          <option value="lighting">إضاءة</option>
+          <option value="rug">سجاد</option>
+          <option value="mirror">مرايا</option>
+          <option value="decor">ديكور وإكسسوارات</option>
+          <option value="outdoor">أثاث خارجي/حدائق</option>
+          <option value="kitchen">مطابخ</option>
+          <option value="wardrobe">خزائن</option>
+          <option value="tv-unit">وحدات تلفزيون</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row-check">
+      <label><input type="checkbox" id="productInStock" checked /> متوفر بالمخزون</label>
+      <label><input type="checkbox" id="productFeatured" /> منتج مميز</label>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost-dark" id="productCancelBtn">إلغاء</button>
+      <button type="submit" class="btn btn-gold">حفظ</button>
+    </div>
+    <p class="modal-error" id="productError"></p>
+  </form>
+</div>
+
+<!-- ============ Category modal ============ -->
+<div class="modal-overlay" id="categoryModalOverlay" hidden>
+  <form class="modal-card" id="categoryForm">
+    <h3 id="categoryModalTitle">تصنيف جديد</h3>
+    <input type="hidden" id="categoryId" />
+
+    <label>الاسم بالعربية</label>
+    <input type="text" id="categoryNameAr" required />
+
+    <label>الاسم بالإنجليزية</label>
+    <input type="text" id="categoryNameEn" required />
+
+    <label>الرابط (slug — حروف إنجليزية بدون مسافات)</label>
+    <input type="text" id="categorySlug" required placeholder="bedrooms" />
+
+    <label>الأيقونة</label>
+    <select id="categoryIcon">
+      <option value="sofa">أريكة</option>
+      <option value="bed">سرير</option>
+      <option value="table">طاولة</option>
+      <option value="desk">مكتب</option>
+      <option value="kids">غرف أطفال</option>
+      <option value="majlis">مجلس أرضي</option>
+      <option value="lighting">إضاءة</option>
+      <option value="rug">سجاد</option>
+      <option value="mirror">مرايا</option>
+      <option value="decor">ديكور وإكسسوارات</option>
+      <option value="outdoor">أثاث خارجي/حدائق</option>
+      <option value="kitchen">مطابخ</option>
+      <option value="wardrobe">خزائن</option>
+      <option value="tv-unit">وحدات تلفزيون</option>
+    </select>
+
+    <label>ترتيب العرض</label>
+    <input type="number" id="categorySort" value="0" />
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost-dark" id="categoryCancelBtn">إلغاء</button>
+      <button type="submit" class="btn btn-gold">حفظ</button>
+    </div>
+    <p class="modal-error" id="categoryError"></p>
+  </form>
+</div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "al-majlis-al-raqi",
+  "version": "1.0.0",
+  "description": "Al-Majlis Al-Raqi (المجلس الراقي) — luxury furniture e-commerce site",
+  "main": "api/index.js",
+  "scripts": {
+    "dev": "node local-server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.5.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "engines": {
+    "node": ">=18.x"
+  }
+}
