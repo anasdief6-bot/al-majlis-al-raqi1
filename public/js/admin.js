@@ -1,5 +1,13 @@
 // ============ المجلس الراقي — Admin panel logic ============
 
+// ---- Cloudinary config ----
+// Fill these in after creating a free Cloudinary account (cloudinary.com).
+// CLOUD_NAME: your "Cloud name" from the Cloudinary dashboard.
+// UPLOAD_PRESET: an UNSIGNED upload preset you create under Settings → Upload.
+// Both values are safe to keep in this public file — they are not secret keys.
+const CLOUDINARY_CLOUD_NAME = 'whk9wkrm';
+const CLOUDINARY_UPLOAD_PRESET = 'majlis-products';
+
 let token = sessionStorage.getItem('majlis_admin_token') || null;
 let categories = [];
 let products = [];
@@ -199,17 +207,52 @@ function setImagePreview(url) {
   }
 }
 
-productImageFile.addEventListener('change', () => {
+productImageFile.addEventListener('change', async () => {
   const file = productImageFile.files[0];
   if (!file) return;
-  if (file.size > 3 * 1024 * 1024) {
-    alert('حجم الصورة كبير جدًا. الرجاء اختيار صورة أصغر من 3 ميجابايت.');
+
+  if (CLOUDINARY_CLOUD_NAME === 'YOUR_CLOUD_NAME') {
+    alert(
+      'رفع الصور لسه مش مُفعّل. لازم أولًا تحط بيانات حساب Cloudinary في أعلى ملف admin.js (CLOUDINARY_CLOUD_NAME و CLOUDINARY_UPLOAD_PRESET).'
+    );
     productImageFile.value = '';
     return;
   }
-  const reader = new FileReader();
-  reader.onload = () => setImagePreview(reader.result);
-  reader.readAsDataURL(file);
+
+  // Generous client-side sanity limit; Cloudinary's free plan allows large files,
+  // this just avoids someone accidentally uploading something huge.
+  if (file.size > 10 * 1024 * 1024) {
+    alert('حجم الصورة كبير جدًا (الحد الأقصى 10 ميجابايت).');
+    productImageFile.value = '';
+    return;
+  }
+
+  productImagePreview.hidden = true;
+  const statusEl = document.getElementById('productImageStatus');
+  if (statusEl) statusEl.textContent = 'جاري رفع الصورة...';
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+    const data = await res.json();
+
+    if (!res.ok || !data.secure_url) {
+      throw new Error(data.error?.message || 'فشل رفع الصورة');
+    }
+
+    setImagePreview(data.secure_url);
+    if (statusEl) statusEl.textContent = '';
+  } catch (err) {
+    alert('تعذر رفع الصورة: ' + err.message);
+    productImageFile.value = '';
+    if (statusEl) statusEl.textContent = '';
+  }
 });
 
 productImageRemoveBtn.addEventListener('click', () => {
@@ -262,7 +305,17 @@ productForm.addEventListener('submit', async (e) => {
     const url = id ? `/api/products/${id}` : '/api/products';
     const method = id ? 'PUT' : 'POST';
     const res = await authFetch(url, { method, body: JSON.stringify(payload) });
-    const data = await res.json();
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      // Non-JSON response (e.g. a 413 "payload too large" from the server) has no JSON body.
+      document.getElementById('productError').textContent =
+        res.status === 413
+          ? 'الصورة كبيرة جدًا على السيرفر. جرّب صورة أصغر (أقل من 1 ميجابايت تقريبًا).'
+          : 'حدث خطأ غير متوقع أثناء الحفظ. حاول مرة أخرى.';
+      return;
+    }
     if (!res.ok) {
       document.getElementById('productError').textContent = data.error || 'تعذر الحفظ';
       return;
