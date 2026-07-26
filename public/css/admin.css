@@ -11,6 +11,7 @@
   justify-content: center;
   background: radial-gradient(ellipse at 30% 20%, #1c1911 0%, var(--color-black) 65%);
 }
+.login-screen[hidden] { display: none; }
 
 .login-card {
   background: var(--color-charcoal);
@@ -119,6 +120,7 @@
   z-index: 100;
   padding: 20px;
 }
+.modal-overlay[hidden] { display: none; }
 .modal-card {
   background: var(--color-white);
   border-radius: var(--radius-md);
