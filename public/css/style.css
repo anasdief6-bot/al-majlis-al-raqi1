@@ -218,17 +218,6 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--color-cream);
   padding: 6px;
 }
-.cart-count {
-  position: absolute;
-  top: -4px; left: -6px;
-  background: var(--color-gold);
-  color: var(--color-black);
-  font-size: 0.65rem;
-  font-weight: 800;
-  border-radius: 50%;
-  width: 17px; height: 17px;
-  display: flex; align-items: center; justify-content: center;
-}
 
 .menu-toggle {
   display: none;
@@ -449,21 +438,10 @@ button { font-family: inherit; cursor: pointer; }
 .product-name { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
 .product-desc { font-size: 0.85rem; color: #5a5648; flex: 1; margin: 0; }
 
-.product-price-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: 8px;
-}
-.product-price { font-size: 1.15rem; font-weight: 800; color: var(--color-black); }
-.product-compare {
-  font-size: 0.8rem;
-  color: #a09a86;
-  text-decoration: line-through;
-  margin-inline-end: 8px;
-}
-
 .add-to-cart-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
   margin-top: 12px;
   background: var(--color-black);
   color: var(--color-cream);
@@ -475,7 +453,8 @@ button { font-family: inherit; cursor: pointer; }
   transition: background 0.25s ease;
 }
 .add-to-cart-btn:hover { background: var(--color-gold-deep); }
-.add-to-cart-btn:disabled { background: #ccc4ab; cursor: not-allowed; }
+.add-to-cart-btn:disabled,
+.add-to-cart-btn[aria-disabled="true"] { background: #ccc4ab; cursor: not-allowed; pointer-events: none; }
 
 /* ---------------- Trust section ---------------- */
 
@@ -550,64 +529,6 @@ button { font-family: inherit; cursor: pointer; }
   flex-wrap: wrap;
   gap: 8px;
 }
-
-/* ---------------- Cart drawer ---------------- */
-
-.cart-overlay {
-  position: fixed; inset: 0;
-  background: rgba(11,11,10,0.5);
-  opacity: 0; visibility: hidden;
-  transition: opacity 0.3s ease;
-  z-index: 90;
-}
-.cart-overlay.open { opacity: 1; visibility: visible; }
-
-.cart-drawer {
-  position: fixed;
-  top: 0; bottom: 0;
-  inset-inline-end: 0;
-  width: min(400px, 92vw);
-  background: var(--color-cream);
-  z-index: 95;
-  display: flex;
-  flex-direction: column;
-  transform: translateX(-100%);
-  transition: transform 0.35s ease;
-  box-shadow: -8px 0 30px rgba(0,0,0,0.15);
-}
-.cart-drawer.open { transform: translateX(0); }
-
-.cart-header {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 22px 24px;
-  border-bottom: 1px solid var(--color-line);
-}
-.cart-header h3 { font-family: var(--font-display); margin: 0; font-size: 1.3rem; }
-.cart-header button { background: none; border: none; font-size: 1.1rem; }
-
-.cart-items { flex: 1; overflow-y: auto; padding: 16px 24px; display: flex; flex-direction: column; gap: 16px; }
-.cart-empty { color: #8a8570; text-align: center; margin-top: 40px; }
-
-.cart-line { display: flex; gap: 12px; align-items: center; }
-.cart-line-icon {
-  width: 52px; height: 52px; flex-shrink: 0;
-  background: var(--color-black); color: var(--color-gold);
-  border-radius: 6px; display: flex; align-items: center; justify-content: center;
-}
-.cart-line-icon svg { width: 26px; height: 26px; }
-.cart-line-info { flex: 1; }
-.cart-line-info strong { display: block; font-size: 0.92rem; }
-.cart-line-info span { font-size: 0.82rem; color: #837e69; }
-.cart-line-qty { display: flex; align-items: center; gap: 8px; }
-.cart-line-qty button {
-  width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--color-gold-deep);
-  background: none; color: var(--color-gold-deep); font-weight: 700;
-}
-.cart-line-remove { background: none; border: none; color: #b04b3f; font-size: 0.78rem; margin-inline-start: 6px; }
-
-.cart-footer { padding: 20px 24px 26px; border-top: 1px solid var(--color-line); }
-.cart-total-row { display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 1.05rem; }
-.cart-note { font-size: 0.72rem; color: #8a8570; margin: 10px 0 0; text-align: center; }
 
 /* ---------------- Responsive ---------------- */
 
