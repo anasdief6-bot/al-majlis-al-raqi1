@@ -1,5 +1,7 @@
 // ============ المجلس الراقي — Storefront logic ============
 
+const WHATSAPP_NUMBER = '966564744855';
+
 const ICONS = {
   sofa: '<path d="M4 12v-2a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v2"/><path d="M3 12h18v5a1 1 0 0 1-1 1h-1v2h-2v-2H7v2H5v-2H4a1 1 0 0 1-1-1z"/><path d="M5 12V9"/><path d="M19 12V9"/>',
   bed: '<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 18v2"/><path d="M21 18v2"/><path d="M3 13h18"/><path d="M7 9V6a1 1 0 0 1 1-1h3v4"/>',
@@ -15,6 +17,8 @@ const ICONS = {
   kitchen: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16"/><circle cx="9" cy="12" r="0.6"/><circle cx="15" cy="12" r="0.6"/>',
   wardrobe: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 7h14"/><path d="M12 7v14"/><circle cx="9.5" cy="14" r="0.6"/><circle cx="14.5" cy="14" r="0.6"/>',
   'tv-unit': '<rect x="3" y="4" width="18" height="11" rx="1"/><path d="M8 15l-2 4M16 15l2 4"/><path d="M7 8h6M7 11h4"/>',
+  misc: '<path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  shelves: '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/><path d="M6 5v7M18 5v7"/><path d="M6 12v7M18 12v7"/>',
 };
 
 function iconSVG(name, size = 26) {
@@ -22,14 +26,16 @@ function iconSVG(name, size = 26) {
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 }
 
-const SAR = (n) => `${Number(n).toLocaleString('ar-SA')} ر.س`;
+function whatsappInquiryUrl(productName) {
+  const message = `السلام عليكم، أحب أستفسر عن السعر والتفاصيل لهذا المنتج: ${productName}`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 /* ------------------------- State ------------------------- */
 
 let categories = [];
 let products = [];
 let activeFilter = 'all';
-let cart = JSON.parse(localStorage.getItem('majlis_cart') || '[]');
 
 /* ------------------------- Fetch ------------------------- */
 
@@ -108,10 +114,7 @@ function renderProducts() {
   grid.innerHTML = list
     .map((p) => {
       const catName = p.category && p.category.nameAr ? p.category.nameAr : '';
-      const compare =
-        p.compareAtPrice && p.compareAtPrice > p.price
-          ? `<span class="product-compare">${SAR(p.compareAtPrice)}</span>`
-          : '';
+      const inquiryUrl = whatsappInquiryUrl(p.nameAr);
       return `
       <div class="product-card reveal">
         <div class="product-visual">
@@ -122,96 +125,13 @@ function renderProducts() {
           <span class="product-cat">${catName}</span>
           <h3 class="product-name">${p.nameAr}</h3>
           <p class="product-desc">${p.descriptionAr || ''}</p>
-          <div class="product-price-row">
-            <span>${compare}<span class="product-price">${SAR(p.price)}</span></span>
-          </div>
-          <button class="add-to-cart-btn" ${p.inStock ? '' : 'disabled'} onclick="addToCart('${p._id}')">
-            ${p.inStock ? 'أضف إلى السلة' : 'غير متوفر حاليًا'}
-          </button>
+          <a class="add-to-cart-btn" href="${p.inStock ? inquiryUrl : '#'}" target="${p.inStock ? '_blank' : '_self'}" rel="noopener" ${p.inStock ? '' : 'aria-disabled="true" onclick="return false;"'}>
+            ${p.inStock ? 'استفسر عن السعر عبر واتساب' : 'غير متوفر حاليًا'}
+          </a>
         </div>
       </div>`;
     })
     .join('');
-}
-
-/* ------------------------- Cart ------------------------- */
-
-function saveCart() {
-  localStorage.setItem('majlis_cart', JSON.stringify(cart));
-  renderCart();
-}
-
-function addToCart(productId) {
-  const product = products.find((p) => p._id === productId);
-  if (!product) return;
-  const existing = cart.find((i) => i.id === productId);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({ id: productId, nameAr: product.nameAr, price: product.price, icon: product.icon, qty: 1 });
-  }
-  saveCart();
-  openCart();
-}
-window.addToCart = addToCart;
-
-function changeQty(id, delta) {
-  const item = cart.find((i) => i.id === id);
-  if (!item) return;
-  item.qty += delta;
-  if (item.qty <= 0) cart = cart.filter((i) => i.id !== id);
-  saveCart();
-}
-window.changeQty = changeQty;
-
-function removeFromCart(id) {
-  cart = cart.filter((i) => i.id !== id);
-  saveCart();
-}
-window.removeFromCart = removeFromCart;
-
-function renderCart() {
-  const itemsEl = document.getElementById('cartItems');
-  const countEl = document.getElementById('cartCount');
-  const totalEl = document.getElementById('cartTotal');
-
-  const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-  const totalPrice = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
-  countEl.textContent = totalQty;
-  totalEl.textContent = SAR(totalPrice);
-
-  if (!cart.length) {
-    itemsEl.innerHTML = '<p class="cart-empty">السلة فارغة حاليًا</p>';
-    return;
-  }
-
-  itemsEl.innerHTML = cart
-    .map(
-      (i) => `
-      <div class="cart-line">
-        <div class="cart-line-icon">${iconSVG(i.icon, 24)}</div>
-        <div class="cart-line-info">
-          <strong>${i.nameAr}</strong>
-          <span>${SAR(i.price)}</span>
-          <div class="cart-line-qty">
-            <button onclick="changeQty('${i.id}', -1)">-</button>
-            <span>${i.qty}</span>
-            <button onclick="changeQty('${i.id}', 1)">+</button>
-            <button class="cart-line-remove" onclick="removeFromCart('${i.id}')">إزالة</button>
-          </div>
-        </div>
-      </div>`
-    )
-    .join('');
-}
-
-function openCart() {
-  document.getElementById('cartDrawer').classList.add('open');
-  document.getElementById('cartOverlay').classList.add('open');
-}
-function closeCart() {
-  document.getElementById('cartDrawer').classList.remove('open');
-  document.getElementById('cartOverlay').classList.remove('open');
 }
 
 /* ------------------------- Scroll reveal ------------------------- */
@@ -248,27 +168,9 @@ function setupScrollReveal() {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('year').textContent = new Date().getFullYear();
-  document.getElementById('cartToggle').addEventListener('click', openCart);
-  document.getElementById('cartClose').addEventListener('click', closeCart);
-  document.getElementById('cartOverlay').addEventListener('click', closeCart);
   document.getElementById('menuToggle').addEventListener('click', () => {
     document.getElementById('mainNav').classList.toggle('open');
   });
-  document.getElementById('checkoutBtn').addEventListener('click', () => {
-    if (!cart.length) return;
-    const totalPrice = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
-    const lines = cart.map((i) => `• ${i.nameAr} × ${i.qty} — ${SAR(i.qty * i.price)}`);
-    const message = [
-      'السلام عليكم، أحب أأكد طلب جديد من المجلس الراقي:',
-      '',
-      ...lines,
-      '',
-      `الإجمالي: ${SAR(totalPrice)}`,
-    ].join('\n');
-    const whatsappUrl = `https://wa.me/966564744855?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-  });
 
-  renderCart();
   loadData();
 });
